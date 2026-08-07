@@ -1,0 +1,17 @@
+Phase-2 panel summary — /Users/kevenpi/disaster-trade/data/processed/phase2_panel_clean 
+rows: 269,894,500 | years: 30 | origins: 231 | destinations: 232 | HS6 products: 5018
+unit value non-missing: 96.8% of rows | total value: 412.00 trillion USD
+
+Per-key-product unit-value stats (USD/kg), pooled over all years/flows:
+                            product n_flows        p5    median       p95
+                             <char>   <int>     <num>     <num>     <num>
+1:     Bananas & plantains (080300)   57860 0.2182416 0.9028688  9.181947
+2:     Coffee, not roasted (090111)  102953 0.8980157 3.5061917 24.250000
+3:       Wheat excl. durum (100190)   47060 0.1091464 0.2874618  4.555647
+4: Refined copper cathodes (740311)   24469 1.5504131 6.1984304 45.140290
+       max
+     <num>
+1:   220.0
+2:  1287.0
+3:  1148.1
+4: 19891.0
