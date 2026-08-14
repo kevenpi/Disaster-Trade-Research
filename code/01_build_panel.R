@@ -16,7 +16,8 @@ suppressPackageStartupMessages({
   library(arrow)
 })
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 baci_dir <- file.path(root, "data/raw/baci")
 out_dir <- file.path(root, "data/processed/phase2_panel_raw")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)

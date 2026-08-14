@@ -20,7 +20,8 @@ suppressPackageStartupMessages({
   library(data.table); library(arrow); library(dplyr)
 })
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 X_THRESHOLD <- 0.05
 
 # --- World export shares by origin x hs6 x year (from clean annual panel)

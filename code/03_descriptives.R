@@ -15,7 +15,8 @@ suppressPackageStartupMessages({
   library(data.table); library(arrow); library(ggplot2); library(dplyr)
 })
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 args <- commandArgs(trailingOnly = TRUE)
 panel_dir <- if (length(args) >= 1) args[[1]] else {
   cand <- file.path(root, "data/processed/phase2_panel_clean")

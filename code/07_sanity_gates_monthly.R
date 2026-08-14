@@ -12,7 +12,8 @@ suppressPackageStartupMessages({
 })
 set.seed(20260807)
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 raw_dir <- file.path(root, "data/raw/phase2/comext")
 pan_dir <- file.path(root, "data/processed/phase2_panel_monthly_eu")
 ds <- open_dataset(pan_dir)
