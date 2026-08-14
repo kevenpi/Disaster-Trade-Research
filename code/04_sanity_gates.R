@@ -10,7 +10,8 @@ suppressPackageStartupMessages({
 })
 set.seed(20260804)
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 baci_dir <- file.path(root, "data/raw/baci")
 ds <- open_dataset(file.path(root, "data/processed/phase2_panel_raw"))
 cc <- fread(file.path(baci_dir, "country_codes_V202601.csv"))

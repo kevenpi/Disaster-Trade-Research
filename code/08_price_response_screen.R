@@ -25,7 +25,8 @@ suppressPackageStartupMessages({
   library(data.table); library(arrow); library(dplyr)
 })
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 cand <- as.data.table(read_parquet(
   file.path(root, "data/processed/disaster_product_candidates.parquet")))
 pairs <- unique(cand[, .(iso3_o = iso3, hs6)])

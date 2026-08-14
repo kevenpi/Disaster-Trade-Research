@@ -1,0 +1,6 @@
+wrote output/news_price_joined.csv (954 news-screened pairs)
+wrote output/explorer_data.js (551,277 bytes)
+candidates: 9747 events, 5,246,255 pairs
+price screen: median effect -0.0012; share z>1.64 0.041
+news: LINKED 30 / 954; LINKED vs NOT_FOUND t=2.36 p=0.018
+LINKED with z>1.64: 1

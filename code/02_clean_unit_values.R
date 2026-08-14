@@ -13,7 +13,8 @@
 
 suppressPackageStartupMessages({ library(data.table); library(arrow) })
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 in_dir  <- file.path(root, "data/processed/phase2_panel_raw")
 out_dir <- file.path(root, "data/processed/phase2_panel_clean")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)

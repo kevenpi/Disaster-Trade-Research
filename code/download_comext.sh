@@ -1,7 +1,7 @@
 #!/bin/bash
 # Download Eurostat Comext monthly bulk files, 2010-01 .. 2026-05.
 # Free, no key. Polite: sequential, 1s pause. Skips files already present.
-dest=~/disaster-trade/data/raw/phase2/comext
+dest="${DISASTER_TRADE_ROOT:-$HOME/disaster-trade}/data/raw/phase2/comext"
 mkdir -p "$dest"
 base="https://ec.europa.eu/eurostat/api/dissemination/files/?file=comext%2FCOMEXT_DATA%2FPRODUCTS%2F"
 fail=0

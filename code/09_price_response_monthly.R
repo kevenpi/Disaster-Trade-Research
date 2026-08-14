@@ -17,7 +17,8 @@ suppressPackageStartupMessages({
   library(data.table); library(arrow); library(dplyr); library(countrycode)
 })
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 pan_dir <- file.path(root, "data/processed/phase2_panel_monthly_eu")
 cand <- as.data.table(read_parquet(
   file.path(root, "data/processed/disaster_product_candidates.parquet")))
@@ -85,8 +86,11 @@ flag <- merge(ann[, .(dis_no, iso3, hs6, share, type, start_year, start_month,
               by = c("dis_no", "hs6"), all.x = TRUE)
 # news screen (C2): pilot + top-100 events, LINKED/INDIRECT/NOT_FOUND + URL;
 # NA news_verdict = pair not news-screened (only top-100 events were).
-news <- fread(file.path(root, "phase2/output/news_screen/news_screen_verdicts.psv"),
-              sep = "|", colClasses = "character")
+news_file <- file.path(root, "data/news_screen_verdicts.psv")
+if (!file.exists(news_file)) {
+  news_file <- file.path(root, "phase2/output/news_screen/news_screen_verdicts.psv")
+}
+news <- fread(news_file, sep = "|", colClasses = "character")
 flag <- merge(flag,
               news[, .(dis_no, hs6, news_verdict = verdict, news_url = url)],
               by = c("dis_no", "hs6"), all.x = TRUE)

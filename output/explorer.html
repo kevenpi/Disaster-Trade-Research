@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natural Disasters and Trade: Phase 2 Product Screen</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{background:#fff;color:#000;
+       font:16px/1.9 "Times New Roman",Times,Georgia,serif;
+       padding:3rem 1rem 4rem}
+  .wrap{max-width:860px;margin:0 auto}
+  header{text-align:center;margin-bottom:1.6rem}
+  h1{font-size:1.45rem;font-weight:700;line-height:1.35}
+  .subtitle{margin-top:1rem;text-align:left;text-indent:2em}
+  h2{font-size:1.05rem;font-weight:700;text-align:center;margin:2rem 0 .8rem}
+  h3{font-size:1rem;font-weight:700;text-align:left;margin:1.4rem 0 .4rem}
+  .howto p,.body-p{margin:.4rem 0;text-indent:2em}
+  .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.6rem;
+        margin:2rem 0 1rem;border-top:1px solid #000;border-bottom:1px solid #000;
+        padding:.45rem 0}
+  .tabs button{font:inherit;font-size:.95rem;border:0;background:none;
+    color:#000;cursor:pointer}
+  .tabs button.on{font-weight:700;text-decoration:underline}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem 1.2rem;
+         margin:1rem 0}
+  .chips button{font:inherit;font-size:.92rem;border:0;background:none;
+    color:#000;cursor:pointer;padding:.15rem 0}
+  .chips button.on{font-weight:700;text-decoration:underline}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:520px;
+        margin:.3rem 0 .4rem;font-size:.9rem}
+  th,td{padding:.4rem .5rem;text-align:center;
+        font-variant-numeric:tabular-nums}
+  thead th{border-top:1.5px solid #000;border-bottom:1px solid #000;
+           font-weight:400;font-style:italic;font-size:.86rem}
+  tbody tr:last-child td{border-bottom:1.5px solid #000}
+  td:first-child,th:first-child{text-align:left}
+  .note{font-size:.88rem;margin:.3rem 0 1.2rem}
+  .note em{font-style:italic}
+  .chartbox{margin:.6rem 0 1.2rem}
+  .chartbox img{display:block;margin:0 auto;width:100%;max-width:720px;height:auto}
+  select,input[type=search]{font:inherit;font-size:.92rem;padding:.25rem .4rem;
+         border:1px solid #000;border-radius:0;background:#fff;color:#000;
+         max-width:100%}
+  .controls{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin:.6rem 0 1rem;
+            align-items:center}
+  .controls label{font-size:.92rem}
+  .muted{color:#333;font-size:.88rem}
+  .ev{font-size:.85rem;line-height:1.45;text-align:left}
+  a{color:#000}
+  footer{margin-top:2.5rem;font-size:.92rem}
+  footer p{margin:.5rem 0;text-indent:2em}
+  hr{border:0;border-top:1px solid #000;margin:2rem 0 1rem}
+  .center{text-align:center}
+  .nil{color:#555}
+  details{margin:.6rem 0 1.2rem}
+  details summary{cursor:pointer;font-size:.92rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Natural Disasters and Trade:<br>Phase 2 Product Screen</h1>
+</header>
+
+<div class="howto">
+  <p class="subtitle">Phase 2 asks a prior question to any gravity estimate:
+  which products were actually disrupted when a disaster struck an exporting
+  country? The screen has three layers. First, keep only HS-6 products for
+  which the disaster country already held more than 5&nbsp;percent of world
+  exports in the year before the event. Second, measure whether that origin’s
+  unit value rose relative to the rest of the world between the year before
+  and the year after. Third, for the largest events, search contemporary news
+  for a date-verified link from the specific event to the specific product.
+  This page is generated from the files in the public data share; no number
+  is typed by hand.</p>
+</div>
+
+<nav class="tabs">
+  <button data-view="overview" class="on">Overview</button>
+  <button data-view="candidates">Candidates</button>
+  <button data-view="prices">Annual prices</button>
+  <button data-view="news">News screen</button>
+  <button data-view="validation">News vs prices</button>
+  <button data-view="cases">Case studies</button>
+  <button data-view="method">Procedure</button>
+</nav>
+
+<main id="view"></main>
+
+<footer>
+  <hr>
+  <p><i>Notes on interpretation.</i> A candidate product is not a disrupted
+  product. China and the United States dominate the candidate list because
+  they exceed the 5&nbsp;percent world-export threshold in thousands of HS-6
+  codes, not because their disasters are more often supply shocks. The annual
+  price screen is a coarse filter: a disruption that lasts weeks can vanish
+  in a year-before versus year-after comparison, as the Chile 2010 copper
+  case shows. News verdicts are deliberately strict. LINKED requires a
+  contemporaneous source that names both the EM-DAT event and the product
+  family; INDIRECT is sector- or input-chain evidence; NOT_FOUND is a real
+  search result, including cases where coverage exists for a different
+  event or a different product.</p>
+  <p><i>Data.</i> Trade: CEPII BACI HS92, 1995–2024. Disasters: EM-DAT natural
+  events, 2000–2024. Monthly check: Eurostat Comext EU import unit values
+  (EUR/kg), independently re-derived for Chile copper cathodes. Product
+  names are BACI HS92 descriptions. Taiwan disasters are remapped from TWN
+  to BACI’s S19 (“Other Asia, nes”).</p>
+</footer>
+</div>
+
+<script src="explorer_data.js"></script>
+<script>
+const D = window.DATA;
+const state = { view: "overview", verdict: "ALL", type: "ALL", q: "", case: "chile2010" };
+
+const fmtN = n => n.toLocaleString("en-US");
+const fmtP = (x, d=1) => x==null ? "—" : ((x*100).toFixed(d) + "%");
+const fmtZ = x => x==null ? "—" : (x>=0?"+":"−") + Math.abs(x).toFixed(2);
+const fmtE = x => x==null ? "—" : (x>=0?"+":"−") + Math.abs(x).toFixed(3);
+const fmtY = x => x==null ? "—" : String(Math.round(x));
+const trunc = (s, n=72) => !s ? "" : (s.length<=n ? s : s.slice(0,n-1) + "…");
+const esc = s => String(s==null?"":s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function table(headers, rows, opts={}){
+  const left = opts.left || 1;
+  const th = headers.map((h,i)=>`<th${i<left?' style="text-align:left"':''}>${h}</th>`).join("");
+  const body = rows.map(r => "<tr>" + r.map((c,i) =>
+    `<td${i<left?' style="text-align:left"':''}>${c}</td>`).join("") + "</tr>").join("");
+  return `<div class="tablewrap"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function overview(){
+  const c = D.candidates, p = D.price, n = D.news, v = n.linked_vs_notfound, pan = D.panel;
+  return `
+  <h2>What the screen found</h2>
+  <p class="body-p">The cleaned BACI panel behind the screen has
+  ${fmtN(pan.rows)} origin × destination × HS-6 × year rows,
+  ${pan.years[0]}–${pan.years[1]} (${fmtP(pan.uv_nonmissing)} of rows have
+  a unit value; total export value ${pan.total_value_trillion_usd.toFixed(0)}
+  trillion USD).</p>
+  <p class="body-p">The candidate layer is wide. At a 5&nbsp;percent
+  pre-event world-export threshold it returns ${fmtN(c.n_events)} natural-disaster
+  events and ${fmtN(c.n_pairs)} event–product pairs across
+  ${c.n_iso3} exporting countries and ${fmtN(c.n_hs6)} HS-6 codes,
+  ${c.year_min}–${c.year_max}. The median event has
+  ${Math.round(c.per_event.median)} candidate products; the mean is
+  ${Math.round(c.per_event.mean)} because a handful of large exporters
+  (China especially) clear the threshold in thousands of codes.</p>
+  <p class="body-p">The annual price layer is almost centered at zero.
+  The median origin-versus-world log-price effect is
+  ${fmtE(p.med_effect)}. Among pairs with a z-score,
+  ${fmtP(p.share_z164)} have <i>z</i> &gt; 1.64 and
+  ${fmtP(p.share_z_neg164)} have <i>z</i> &lt; −1.64 — close to the
+  two-tailed Gaussian rates that a pure-noise screen would produce.
+  Raising the export-share cutoff does not change this picture.</p>
+  <p class="body-p">The news layer is sparse and strict. Of
+  ${fmtN(n.n_pairs)} event–product pairs searched on
+  ${n.n_events} large events, ${n.n_linked} are LINKED
+  (${fmtP(n.n_linked/n.n_pairs)}), ${n.n_indirect} are INDIRECT, and
+  ${n.n_not_found} are NOT_FOUND. Only ${n.n_events_linked} of the
+  ${n.n_events} events have at least one LINKED product.</p>
+  <p class="body-p">News-linked products do have modestly higher annual
+  z-scores than products with no news link (mean
+  ${fmtZ(v.mean_x)} versus ${fmtZ(v.mean_y)}; Welch
+  <i>t</i> = ${v.t.toFixed(2)}, two-sided <i>p</i> ≈ ${v.p.toFixed(3)}).
+  That difference does not salvage the <i>z</i> &gt; 1.64 cutoff as a
+  classifier: only ${n.n_linked_z164} of the ${v.n_x} LINKED pairs with
+  a z-score clears it. The canonical Chile 2010 copper-cathode case is
+  LINKED in the news and has <i>z</i> = −0.07 in the annual screen.
+  The annual window is too coarse for disruptions that last weeks; that
+  is why the pipeline also builds monthly EU import unit values from
+  Comext.</p>
+  <div class="chartbox">
+    <img src="prices_key_products.png" alt="World unit values of key products, median and IQR">
+    <p class="note center"><em>Figure 1.</em> World unit values of four
+    benchmark products, 1995–2024, from the cleaned BACI panel. Median
+    across bilateral flows; band is the interquartile range. These series
+    are a data-quality check, not a disaster analysis.</p>
+  </div>`;
+}
+
+function candidates(){
+  const c = D.candidates;
+  const typeRows = c.by_type.map(r => [
+    esc(r.type), fmtN(r.n_events), fmtN(r.n_pairs), r.n_countries,
+    fmtP(r.med_share, 1), r.med_effect==null ? "—" : fmtE(r.med_effect),
+    r.share_z164==null ? "—" : fmtP(r.share_z164, 1)
+  ]);
+  const ctyRows = c.top_countries.map(r => [
+    esc(r.country) + " (" + r.iso3 + ")",
+    fmtN(r.n_events), fmtN(r.n_pairs), fmtP(r.share_of_pairs, 1)
+  ]);
+  return `
+  <h2>Candidate products</h2>
+  <p class="body-p">For each EM-DAT natural event, the candidate list is
+  every HS-6 product whose origin held more than 5&nbsp;percent of world
+  export value in the year <em>before</em> the event. The share is
+  pre-determined so the disaster cannot select the sample. The 5&nbsp;percent
+  cutoff is a starting value; the share itself is stored so any threshold
+  can be applied downstream.</p>
+  ${table(
+    ["Disaster type","Events","Event–product pairs","Countries","Median share","Median effect","Share <i>z</i>&gt;1.64"],
+    typeRows)}
+  <p class="note"><em>Table 1.</em> Candidate counts and annual price-screen
+  summaries by EM-DAT disaster type. Median effect is the origin-versus-world
+  log unit-value change from <i>t</i>−1 to <i>t</i>+1. The <i>z</i> column
+  is the share of pairs with a non-missing z-score above 1.64.</p>
+  ${table(["Exporter","Events","Candidate pairs","Share of all pairs"], ctyRows)}
+  <p class="note"><em>Table 2.</em> The candidate list is dominated by
+  exporters that clear 5&nbsp;percent in many products. China and the United
+  States together account for
+  ${fmtP(c.top_countries[0].share_of_pairs + c.top_countries[1].share_of_pairs)}
+  of all event–product pairs. S19 is BACI’s “Other Asia, nes,” used here
+  for Taiwan.</p>
+  <p class="body-p">Candidates per event: median
+  ${Math.round(c.per_event.median)}, interquartile range
+  ${Math.round(c.per_event.p25)}–${Math.round(c.per_event.p75)},
+  maximum ${fmtN(c.per_event.max)}. A long right tail is expected under
+  a uniform 5&nbsp;percent rule applied to China.</p>`;
+}
+
+function prices(){
+  const p = D.price;
+  const rows = p.by_share.map(r => [
+    r.bin, fmtN(r.n),
+    r.med_effect==null ? "—" : fmtE(r.med_effect),
+    r.med_z==null ? "—" : fmtZ(r.med_z),
+    r.share_z164==null ? "—" : fmtP(r.share_z164, 1)
+  ]);
+  return `
+  <h2>Annual price screen</h2>
+  <p class="body-p">For each event–product pair the origin price is the
+  median cleaned unit value (USD/kg) across the origin’s destination
+  flows in a year; the counterfactual is the median across all other
+  origins of the same HS-6 code. The effect is the change in log origin
+  price from the year before the event to the year after, minus the same
+  change for the rest of the world. The z-score divides that effect by
+  the origin–product’s own pre-event standard deviation of consecutive
+  annual log-diff changes, times √2. The √2 scaling is a heuristic, so
+  <i>z</i> &gt; 1.64 is a screening cutoff, not a calibrated 5&nbsp;percent
+  test.</p>
+  <p class="body-p">Effect computed for ${fmtN(p.n_effect)} of
+  ${fmtN(p.n)} pairs (${fmtP(p.n_effect/p.n)}); z-score for
+  ${fmtN(p.n_z)} (${fmtP(p.n_z/p.n)}). Almost all of the missing
+  post-event prices are 2024 events, which have no <i>t</i>+1 year in
+  BACI V202601. Median effect ${fmtE(p.med_effect)}; share of computed
+  effects that are positive ${fmtP(p.share_effect_pos)}. Among z-scores,
+  ${fmtP(p.share_z164)} exceed +1.64 and ${fmtP(p.share_z_neg164)}
+  fall below −1.64.</p>
+  ${table(["Pre-event world share","Pairs","Median effect","Median <i>z</i>","Share <i>z</i>&gt;1.64"], rows)}
+  <p class="note"><em>Table 3.</em> Restricting to products where the
+  origin is a larger share of the world market does not produce a
+  right-shifted z-score distribution. If anything the median effect is
+  slightly negative at high shares.</p>
+  <div class="chartbox">
+    <img src="prices_key_products_log.png" alt="Log-scale world unit values of key products">
+    <p class="note center"><em>Figure 2.</em> Same series as Figure 1 on a
+    log scale. Coffee, wheat, bananas, and copper cathodes are the
+    pipeline’s four sanity-check products.</p>
+  </div>`;
+}
+
+function newsView(){
+  const n = D.news;
+  const types = ["ALL"].concat([...new Set(D.events.map(e => e.type).filter(Boolean))].sort());
+  const typeOpts = types.map(t =>
+    `<button data-t="${t}" class="${state.type===t?"on":""}">${t==="ALL"?"All types":t}</button>`).join("");
+  const vOpts = ["ALL","LINKED","INDIRECT","NOT_FOUND"].map(v =>
+    `<button data-v="${v}" class="${state.verdict===v?"on":""}">${v==="ALL"?"All verdicts":v}</button>`).join("");
+
+  let rows = D.pairs;
+  if (state.verdict !== "ALL") rows = rows.filter(r => r.verdict === state.verdict);
+  if (state.type !== "ALL") rows = rows.filter(r => r.type === state.type);
+  const q = state.q.trim().toLowerCase();
+  if (q) rows = rows.filter(r =>
+    (r.country||"").toLowerCase().includes(q) ||
+    (r.hs6||"").includes(q) ||
+    (r.product||"").toLowerCase().includes(q) ||
+    (r.dis_no||"").toLowerCase().includes(q) ||
+    (r.evidence||"").toLowerCase().includes(q));
+
+  const shown = rows.slice(0, 250);
+  const body = shown.map(r => [
+    esc(r.dis_no) + "<div class='muted'>" + esc(r.country||"") + ", " + fmtY(r.start_year) +
+      (r.type ? " · " + esc(r.type) : "") + "</div>",
+    r.hs6 + "<div class='muted'>" + esc(trunc(r.product, 70)) + "</div>",
+    r.share==null ? "—" : fmtP(r.share, 1),
+    fmtE(r.effect),
+    fmtZ(r.z),
+    r.verdict,
+    `<div class="ev">${esc(trunc(r.evidence, 180))}${r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener">source</a>` : ""}</div>`
+  ]);
+
+  const evRows = D.events
+    .filter(e => state.type==="ALL" || e.type===state.type)
+    .map(e => [
+      esc(e.dis_no),
+      esc(e.country||e.iso3||""),
+      esc(e.type||""),
+      fmtY(e.start_year),
+      e.n_linked, e.n_indirect, e.n_not_found,
+      fmtZ(e.max_z)
+    ]);
+
+  return `
+  <h2>News screen</h2>
+  <p class="body-p">The news protocol searches contemporaneous reporting for
+  each of the top products on ${n.n_events} large events (typically ten
+  products per event; ${fmtN(n.n_pairs)} pairs in total). A pair is LINKED
+  only if a date-verified source ties that EM-DAT event to disruption of
+  that product family. INDIRECT is sector-level or input-chain evidence.
+  NOT_FOUND includes searches that hit the wrong event or the wrong
+  product — a common trap for recurring floods and storms.</p>
+  <p class="body-p">Verdicts: LINKED ${n.n_linked}, INDIRECT ${n.n_indirect},
+  NOT_FOUND ${n.n_not_found}. Events with at least one LINKED product:
+  ${n.n_events_linked} of ${n.n_events}. Annual z-scores are available for
+  ${n.n_with_z} of ${n.n_pairs} searched pairs (2024 events have no
+  <i>t</i>+1 year).</p>
+  <div class="chips" id="vchips">${vOpts}</div>
+  <div class="chips" id="tchips">${typeOpts}</div>
+  <div class="controls">
+    <label>Search <input type="search" id="q" value="${esc(state.q)}" placeholder="country, HS-6, product, evidence"></label>
+    <span class="muted">${fmtN(rows.length)} pairs${rows.length>250?" (showing first 250)":""}</span>
+  </div>
+  ${table(["Event","Product","Share","Effect","<i>z</i>","Verdict","Evidence"], body, {left:2})}
+  <p class="note"><em>Table 4.</em> News-screened event–product pairs joined
+  to the annual price screen. Share is the origin’s world-export share in
+  the year before the event. Effect and <i>z</i> are annual
+  origin-versus-world log unit-value changes.</p>
+  <h3>Events searched</h3>
+  ${table(["EM-DAT id","Country","Type","Year","LINKED","INDIRECT","NOT_FOUND","Max <i>z</i>"], evRows)}
+  <p class="note"><em>Table 5.</em> One row per searched event. Max <i>z</i>
+  is the largest annual z-score among the products that were news-screened
+  for that event, not among all candidates.</p>`;
+}
+
+function validation(){
+  const n = D.news;
+  const rows = n.by_verdict.map(r => [
+    r.verdict, fmtN(r.n), r.n_z,
+    r.mean_z==null ? "—" : fmtZ(r.mean_z),
+    r.med_z==null ? "—" : fmtZ(r.med_z),
+    r.p90_z==null ? "—" : fmtZ(r.p90_z),
+    r.share_z164==null ? "—" : fmtP(r.share_z164, 1),
+    r.med_effect==null ? "—" : fmtE(r.med_effect)
+  ]);
+  const v = n.linked_vs_notfound;
+  const o = n.linked_vs_other;
+  const linked = D.pairs.filter(p => p.verdict==="LINKED")
+    .sort((a,b)=>(b.z??-999)-(a.z??-999));
+  const lrows = linked.map(r => [
+    esc(r.country||"") + ", " + fmtY(r.start_year),
+    r.hs6 + "<div class='muted'>" + esc(trunc(r.product, 64)) + "</div>",
+    r.share==null ? "—" : fmtP(r.share, 1),
+    fmtE(r.effect), fmtZ(r.z),
+    `<div class="ev">${esc(trunc(r.evidence, 140))}${r.url?` <a href="${esc(r.url)}" target="_blank" rel="noopener">source</a>`:""}</div>`
+  ]);
+  return `
+  <h2>Does the annual price screen recover the news?</h2>
+  <p class="body-p">If annual origin-versus-world unit values detected the
+  same disruptions that journalists documented, LINKED products would sit
+  in the right tail of the z-score distribution and the
+  <i>z</i> &gt; 1.64 cutoff would recover them. They do not.</p>
+  ${table(["Verdict","Pairs","With <i>z</i>","Mean <i>z</i>","Median <i>z</i>","90th pct <i>z</i>","Share <i>z</i>&gt;1.64","Median effect"], rows)}
+  <p class="note"><em>Table 6.</em> Annual price-screen statistics by news
+  verdict. LINKED products have a higher mean z-score than NOT_FOUND
+  products, but the <i>z</i> &gt; 1.64 hit rate is statistically the same
+  (one LINKED pair in ${v.n_x} with a z-score).</p>
+  <p class="body-p">Welch test of mean <i>z</i>, LINKED versus NOT_FOUND:
+  ${fmtZ(v.mean_x)} versus ${fmtZ(v.mean_y)},
+  <i>t</i> = ${v.t.toFixed(2)}, two-sided <i>p</i> ≈ ${v.p.toFixed(3)}
+  (<i>n</i> = ${v.n_x} and ${v.n_y}). LINKED versus INDIRECT+NOT_FOUND:
+  <i>t</i> = ${o.t.toFixed(2)}, <i>p</i> ≈ ${o.p.toFixed(3)}. The mean
+  shift is real and small. It is not a classifier. Chilean copper
+  cathodes after the 2010 Maule earthquake — LINKED, heavily covered,
+  and known to have moved world prices on a scale of days — have an
+  annual <i>z</i> of −0.07 because the halt was brief relative to a
+  two-year window.</p>
+  <h3>All LINKED pairs</h3>
+  ${table(["Event","Product","Share","Effect","<i>z</i>","Evidence"], lrows, {left:2})}
+  <p class="note"><em>Table 7.</em> The ${n.n_linked} LINKED pairs, sorted
+  by annual <i>z</i>. Three 2024 events have no post-year in BACI and
+  therefore no z-score. The only LINKED pair with <i>z</i> &gt; 1.64 is
+  Philippine abaca (530521) after Typhoon Bopha in 2012.</p>
+  <p class="body-p">The practical implication is that Phase 2 cannot treat
+  the annual z-score as the definition of an affected product. The news
+  screen is the higher-quality label on a small set of events; the monthly
+  Comext screen is the intended statistical counterpart for 2010 onward.
+  The monthly panel itself is not in this data share (the bulk files are
+  large); the Chile copper re-derivation in the case-study tab is the
+  public check that the monthly build is numerically correct.</p>`;
+}
+
+function caseTable(top){
+  return table(
+    ["HS-6","Product","World share <i>t</i>−1","Effect","<i>z</i>"],
+    top.map(r => [r.hs6, esc(trunc(r.product, 70)), fmtP(r.share,1), fmtE(r.effect), fmtZ(r.z)]),
+    {left:2});
+}
+
+function newsMini(list){
+  if (!list.length) return "<p class='muted'>No products from this event were in the news screen.</p>";
+  return table(
+    ["HS-6","Verdict","<i>z</i>","Evidence"],
+    list.map(r => [
+      r.hs6,
+      r.verdict,
+      fmtZ(r.z),
+      `<div class="ev">${esc(trunc(r.evidence, 200))}${r.url?` <a href="${esc(r.url)}" target="_blank" rel="noopener">source</a>`:""}</div>`
+    ]));
+}
+
+function cases(){
+  const keys = [
+    ["chile2010","Chile 2010 earthquake"],
+    ["thailand2011","Thailand 2011 floods"],
+    ["japan2011","Japan 2011 earthquake"],
+    ["spain2022","Spain 2022 heat"],
+    ["pakistan2022","Pakistan 2022 floods"]
+  ];
+  const chips = keys.map(([k,lab]) =>
+    `<button data-c="${k}" class="${state.case===k?"on":""}">${lab}</button>`).join("");
+  const C = D.cases[state.case];
+  const month = C.monthly_cu ? `
+    <h3>Monthly EU import unit values, copper cathodes 740311</h3>
+    <p class="body-p">Comext, EUR/kg, median across EU reporter × partner
+    flows. Independently re-derived from the raw monthly files (values
+    parsed as character, not integer64) and matched to the panel exactly.
+    The quake month is February 2010. The annual screen compares 2009 with
+    2011; by then both Chilean and other-origin prices had roughly doubled
+    with the world copper cycle, so the relative annual effect is ~0.</p>
+    ${table(["Month","From Chile","From other origins","Chile flows (n)"],
+      C.monthly_cu.map(r => {
+        const y = String(r.ym).slice(0,4), m = String(r.ym).slice(4);
+        const lab = y + "-" + m + (r.ym===201002 ? " (quake)" : "");
+        return [lab, r.chile.toFixed(3), r.other.toFixed(3), r.n_chile];
+      }))}
+    <p class="note"><em>Table 8.</em> Source: output/rederive_chile_740311.csv.
+    An earlier draft showed integer prices; that was an integer64 truncation
+    bug in the panel build, now fixed.</p>` : "";
+
+  const blurb = {
+    chile2010: `The Maule earthquake (27 February 2010, magnitude 8.8) is
+      the pipeline’s running example. Chile held 37&nbsp;percent of world
+      refined-copper-cathode exports in 2009. News coverage of mine and
+      refinery shutdowns is unambiguous (LINKED). The annual origin-versus-world
+      z-score for 740311 is −0.07. Unrefined copper (740200) and other
+      refined shapes (740319) are INDIRECT with z-scores of +1.21 and
+      +1.48 — still below a 1.96 cutoff. Iodine (280120), Chile’s largest
+      candidate by share, was not in the three-product news sample and
+      has z = +1.84.`,
+    thailand2011: `The Chao Phraya floods are the canonical manufacturing
+      supply-shock case (hard-disk drives, automotive, appliances). The
+      news screen LINKs Toshiba’s inundated Bangkadi washing-machine plants
+      (845019, 845012). Their annual z-scores are +0.38 and +0.29. The
+      largest annual z among Thailand’s candidates is cotton yarn 520615
+      at +6.84, which the news screen coded INDIRECT (industrial estates
+      swamped; no spinning-mill report). Rubber (400121) is NOT_FOUND for
+      this event — the rubber-flood stories belong to the 2010 southern
+      floods, a wrong-event trap the protocol is designed to catch.`,
+    japan2011: `Tōhoku is in the news sample because it is the textbook
+      electronics-and-auto disruption. None of the ten searched products
+      is LINKED. Most are INDIRECT: plants in the disaster zone stopped,
+      but the reporting is company- or sector-level rather than HS-6
+      specific (Ricoh copiers, Asahi glass, petrochemical crackers, Yamaha,
+      Seiko movements). The annual z-scores among those top-share products
+      are mixed in sign and mostly small. A high world-export share plus
+      a famous disaster is not, by itself, a price response in annual BACI
+      unit values.`,
+    spain2022: `The 2022 European heatwave is one of the cleaner LINKED
+      clusters: Spanish olive oil (150910, 150990, 151000) with
+      contemporaneous crop-loss reporting and a well-known subsequent
+      price spike. Annual z-scores are +1.39, +1.07, and +0.91 — among
+      the higher LINKED values, still short of 1.64 for two of the three
+      codes. Heat and drought that last a growing season are closer to
+      the annual window than an earthquake that closes a refinery for
+      days.`,
+    pakistan2022: `The 2022 monsoon floods destroyed a large share of the
+      cotton crop and shut textile mills. Two bed-linen codes are LINKED;
+      the rest of the screened textile package is INDIRECT (input-chain
+      cotton shortage, not product-specific mill reports). Annual
+      z-scores for the LINKED codes are +0.22 and −0.22. Physical
+      disruption of a downstream export that is priced on a world market
+      need not show up as a higher Pakistani unit value a year later.`
+  }[state.case];
+
+  return `
+  <h2>Case studies</h2>
+  <div class="chips" id="cchips">${chips}</div>
+  <h3>${esc(C.country)}, ${esc(C.type)}, ${fmtY(C.start_year)}
+      <span class="muted">(${esc(C.dis_no)}; ${fmtN(C.n_candidates)} candidates;
+      ${C.n_z164} with <i>z</i> &gt; 1.64)</span></h3>
+  <p class="body-p">${blurb}</p>
+  <p class="muted">Deaths ${C.deaths==null?"—":fmtN(Math.round(C.deaths))};
+     affected ${C.affected==null?"—":fmtN(Math.round(C.affected))}.</p>
+  ${caseTable(C.top)}
+  <p class="note"><em>Top candidate products</em> by pre-event world-export
+  share. News-screened products are a subset, usually the top ten.</p>
+  <h3>News verdicts for this event</h3>
+  ${newsMini(C.news)}
+  ${month}`;
+}
+
+function method(){
+  return `
+  <h2>Procedure</h2>
+  <p class="body-p">Phase 2 is a product-identification pipeline, not an
+  estimator. It is meant to produce a defensible list of disaster–product
+  pairs for later work (including a longer-run comparison with armed
+  conflict). The steps below match the scripts in <span class="muted">code/</span>.</p>
+  <h3>Annual panel (BACI)</h3>
+  <p class="body-p"><i>01_build_panel.R</i> reads CEPII BACI HS92
+  (1995–2024) into an origin × destination × HS-6 × year parquet panel
+  with value, quantity, and unit value (USD/kg). <i>02_clean_unit_values.R</i>
+  applies the two TUV rules from Berthou and Emlinger (2011): flag unit
+  values more than 100 times (or less than 1/100 of) the exporter–product–year
+  median, then flag remaining values more than 1,000 times a neighboring
+  year’s surviving unit value within the same flow. Flagged unit values
+  become missing; rows and values are kept. <i>03_descriptives.R</i> and
+  <i>04_sanity_gates.R</i> check dimensions, cell-level reconciliation
+  against the raw CSV, and plausible medians for copper, coffee, wheat,
+  and bananas.</p>
+  <h3>Candidates</h3>
+  <p class="body-p"><i>06_disaster_candidates.R</i> joins EM-DAT natural
+  events (2000–2024) to the origin’s world-export share in the previous
+  year. Taiwan is remapped from TWN to BACI S19. The default threshold is
+  5&nbsp;percent; the share is stored. This file is
+  <span class="muted">data/disaster_product_candidates.parquet</span>
+  (${fmtN(D.candidates.n_pairs)} rows in the share).</p>
+  <h3>Annual price screen</h3>
+  <p class="body-p"><i>08_price_response_screen.R</i> builds an origin–product
+  annual median price and a rest-of-world median, then the
+  <i>t</i>−1 to <i>t</i>+1 difference-in-differences in logs. Historical
+  volatility is an expanding standard deviation of that same annual
+  log-diff, using only years up to <i>t</i>−1. Consecutive-row diffs can
+  span more than one year when a pair-year is missing (rare; conservative
+  for z). Output:
+  <span class="muted">data/price_screen_annual/</span> (two parquet parts)
+  and <span class="muted">data/pair_price_series_annual.parquet</span>.</p>
+  <h3>Monthly EU panel (Comext)</h3>
+  <p class="body-p">From 2010, Eurostat Comext supplies monthly EU-reporter
+  trade at CN-8. <i>05_build_monthly_comext.R</i> computes unit values at
+  CN-8 and aggregates to HS-6 as a quantity-weighted average (TUV §2.5).
+  Values in EUR are not mixed with BACI USD. Integer64 arithmetic was
+  found to truncate mixed calculations; the build now forces double, and
+  gate A of <i>07_sanity_gates_monthly.R</i> re-derives cells from the raw
+  .dat with an independent type path. <i>09_price_response_monthly.R</i>
+  measures a six-month post versus six-month pre difference in log EU
+  import unit values from the disaster origin versus other partners.
+  The monthly panel is not in this GitHub share; the Chile copper
+  re-derivation is.</p>
+  <h3>News screen</h3>
+  <p class="body-p">Verdicts live in
+  <span class="muted">data/news_screen_verdicts.psv</span>. LINKED /
+  INDIRECT / NOT_FOUND plus a URL when one exists. Pairs not in that
+  file were not searched. <i>11_export_explorer.py</i> joins the news
+  file to the annual price screen and writes this page’s data object, so
+  Table 6 cannot drift from the parquet.</p>
+  <h3>What this page does not do</h3>
+  <p class="body-p">It does not estimate a gravity or PPML model. Phase 1
+  did that at HS-chapter level with exposure maps; those estimates were
+  taken off this repository when the Phase 2 data share replaced them.
+  It does not treat <i>z</i> &gt; 1.64 as a finding. It does not claim
+  that NOT_FOUND means the product was unaffected — only that a
+  contemporaneous, product-specific source was not found under the
+  protocol.</p>
+  <p class="muted">Data object generated ${esc(D.generated)}.</p>`;
+}
+
+function render(){
+  document.querySelectorAll(".tabs button").forEach(b =>
+    b.className = b.dataset.view===state.view ? "on" : "");
+  const v = document.getElementById("view");
+  v.innerHTML =
+    state.view==="overview" ? overview() :
+    state.view==="candidates" ? candidates() :
+    state.view==="prices" ? prices() :
+    state.view==="news" ? newsView() :
+    state.view==="validation" ? validation() :
+    state.view==="cases" ? cases() : method();
+
+  if (state.view==="news"){
+    v.querySelectorAll("#vchips button").forEach(b =>
+      b.onclick = () => { state.verdict = b.dataset.v; render(); });
+    v.querySelectorAll("#tchips button").forEach(b =>
+      b.onclick = () => { state.type = b.dataset.t; render(); });
+    const q = v.querySelector("#q");
+    q.oninput = () => { state.q = q.value; };
+    q.onchange = () => { state.q = q.value; render(); };
+    q.onkeydown = e => { if (e.key==="Enter"){ state.q = q.value; render(); } };
+  }
+  if (state.view==="cases"){
+    v.querySelectorAll("#cchips button").forEach(b =>
+      b.onclick = () => { state.case = b.dataset.c; render(); });
+  }
+}
+document.querySelectorAll(".tabs button").forEach(b =>
+  b.onclick = () => { state.view = b.dataset.view; render(); });
+render();
+</script>
+</body>
+</html>

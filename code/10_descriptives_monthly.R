@@ -15,7 +15,8 @@ suppressPackageStartupMessages({
   library(data.table); library(arrow); library(dplyr); library(ggplot2)
 })
 
-root <- path.expand("~/disaster-trade")
+root <- Sys.getenv("DISASTER_TRADE_ROOT", unset = "")
+if (!nzchar(root)) root <- path.expand("~/disaster-trade")
 pan_dir <- file.path(root, "data/processed/phase2_panel_monthly_eu")
 plot_dir <- file.path(root, "phase2/output/plots_monthly")
 dir.create(plot_dir, showWarnings = FALSE, recursive = TRUE)
